@@ -1,8 +1,8 @@
 import shutil
-import zipfile
+import tarfile
 from pathlib import Path, PurePosixPath
 
-from dalang_dict import GitHubReleaseAsset, build_index, fetch, package_dictionary
+from dalang_dict import GitHubRepo, build_index, fetch, package_dictionary
 
 GITHUB_REPO = "dariyooo/kanji-stroke-order-dakanji"
 # DaKanji's database build downloads `kanjivg-dadb.zip`, so the asset keeps its name
@@ -10,12 +10,15 @@ ASSET = "kanjivg-dadb"
 TITLE = "KanjiVG"
 SVG_DIR = Path("tmp/kanjivg")
 
-# Locked to a KanjiVG release in sources.lock.json, updated by the Update workflow.
-# The asset name contains the release date, e.g. `kanjivg-20260714-all.zip`.
-KANJIVG = GitHubReleaseAsset(
-    "kanjivg-all.zip",
+# TODO: go back to a KanjiVG release (GitHubReleaseAsset, `kanjivg-*-all.zip`) once one names 橅 in `06a45.svg`,
+# r20260714 names 機 with 橅's strokes, KanjiVG fixed it in 0a2aa9a240cc.
+# `branch` is the commit itself: the Update workflow asks for the newest commit changing `kanji/` up to it, which is
+# this one, so the lock stays. Set `branch="master"` to follow KanjiVG again.
+KANJIVG = GitHubRepo(
+    "kanjivg.tar.gz",
     repo="KanjiVG/kanjivg",
-    asset="kanjivg-*-all.zip",
+    branch="9b39713b8901dbd8ac7fc69d27935168e3e44553",
+    path="kanji",
     used_for="stroke order SVGs of every character and its variants",
 )
 
@@ -29,19 +32,19 @@ INDEX_FIELDS = {
 
 
 def extract_svgs(archive: Path, target: Path) -> dict[str, Path]:
-    """Extracts the SVG files of a KanjiVG release into `target`, returns them by file name."""
+    """Extracts the SVG files of the `kanji/` folder of a KanjiVG tarball into `target`, returns them by file name."""
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
     svgs = {}
-    with zipfile.ZipFile(archive) as zipf:
-        for name in zipf.namelist():
-            file_name = PurePosixPath(name).name
-            if not file_name.endswith(".svg"):
+    with tarfile.open(archive) as tarf:
+        for member in tarf.getmembers():
+            parts = PurePosixPath(member.name).parts
+            if not member.isfile() or len(parts) != 3 or parts[1] != "kanji" or not parts[2].endswith(".svg"):
                 continue
-            if file_name in svgs:
-                raise ValueError(f"'{archive}' has more than one '{file_name}'")
-            svgs[file_name] = target / file_name
-            svgs[file_name].write_bytes(zipf.read(name))
+            file = tarf.extractfile(member)
+            assert file is not None
+            svgs[parts[2]] = target / parts[2]
+            svgs[parts[2]].write_bytes(file.read())
     return dict(sorted(svgs.items()))
 
 

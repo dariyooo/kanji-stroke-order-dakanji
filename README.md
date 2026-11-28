@@ -7,8 +7,8 @@ DaKanji's database build downloads it as `kanjivg-dadb.zip`, so the asset keeps 
 
 ## Sources
 
-* [KanjiVG](https://github.com/KanjiVG/kanjivg) by Ulrich Apel: every SVG of its `kanjivg-*-all.zip` release asset, unchanged,
-  locked to a release in `sources.lock.json`.
+* [KanjiVG](https://github.com/KanjiVG/kanjivg) by Ulrich Apel: every SVG of the `kanji/` folder of its repo, unchanged,
+  locked to a commit in `sources.lock.json`.
 
 ## Installation
 

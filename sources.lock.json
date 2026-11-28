@@ -1,10 +1,11 @@
 {
-  "kanjivg-all.zip": {
-    "name": "kanjivg-all.zip",
+  "kanjivg.tar.gz": {
+    "name": "kanjivg.tar.gz",
     "repo": "KanjiVG/kanjivg",
-    "asset": "kanjivg-*-all.zip",
-    "kind": "github-release-asset",
-    "version": "r20260714",
-    "sha256": "534bd222052f4960747ff624014e426b08052164a837b15044f58517e85e4db5"
+    "branch": "9b39713b8901dbd8ac7fc69d27935168e3e44553",
+    "path": "kanji",
+    "kind": "github-repo",
+    "version": "9b39713b8901dbd8ac7fc69d27935168e3e44553",
+    "sha256": "4e9196c60a32fc5d46e722f06ffc14408984f5516746411ef7e6b55b4bfff3c2"
   }
 }
